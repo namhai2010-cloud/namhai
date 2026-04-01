@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Văn học Đại Việt Pro</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.quiz-box {
+  background: rgba(255,255,255,0.1);
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 500px;
+  margin: auto;
+  backdrop-filter: blur(10px);
+}
+
+button {
+  display: block;
+  margin: 10px auto;
+  padding: 12px;
+  width: 90%;
+  border: none;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #333;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  background: #ffd166;
+}
+
+.correct { background: #06d6a0 !important; }
+.wrong { background: #ef476f !important; }
+
+#progress {
+  height: 10px;
+  background: #ddd;
+  border-radius: 5px;
+  margin-bottom: 15px;
+}
+
+#progress-bar {
+  height: 10px;
+  background: #06d6a0;
+  width: 0%;
+  border-radius: 5px;
+}
+
+#timer {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+  <h2 id="question"></h2>
+  <div id="timer">⏱️ 10s</div>
+  <div id="progress"><div id="progress-bar"></div></div>
+  <div id="answers"></div>
+  <p id="result"></p>
+</div>
+
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const quiz = [
+  {
+    question: "Chữ viết nào do người Việt sáng tạo?",
+    answers: ["Chữ Hán", "Chữ Nôm", "Chữ Quốc ngữ", "Chữ Phạn"],
+    correct: 1
+  },
+  {
+    question: "“Bình Ngô đại cáo” do ai viết?",
+    answers: ["Lý Thường Kiệt", "Nguyễn Trãi", "Trần Hưng Đạo", "Lê Lợi"],
+    correct: 1
+  },
+  {
+    question: "Nội dung chủ đạo của văn học Đại Việt là gì?",
+    answers: ["Giải trí", "Khoa học", "Yêu nước", "Kinh tế"],
+    correct: 2
+  },
+  {
+    question: "“Hịch tướng sĩ” thuộc thể loại gì?",
+    answers: ["Thơ", "Truyện", "Hịch", "Ký"],
+    correct: 2
+  },
+  {
+    question: "Văn học chữ Nôm phản ánh điều gì?",
+    answers: ["Chiến tranh thế giới", "Đời sống người Việt", "Thiên văn học", "Công nghệ"],
+    correct: 1
+  }
+];
+
+let current = 0;
+let score = 0;
+let time = 10;
+let timer;
+
+function loadQuestion() {
+  clearInterval(timer);
+  time = 10;
+  startTimer();
+
+  document.getElementById("result").innerText = "";
+  const q = quiz[current];
+  document.getElementById("question").innerText = q.question;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.answers.forEach((ans, index) => {
+    const btn = document.createElement("button");
+    btn.innerText = ans;
+    btn.onclick = () => checkAnswer(btn, index);
+    answersDiv.appendChild(btn);
+  });
+
+  updateProgress();
+}
+
+function startTimer() {
+  document.getElementById("timer").innerText = "⏱️ " + time + "s";
+  timer = setInterval(() => {
+    time--;
+    document.getElementById("timer").innerText = "⏱️ " + time + "s";
+    if (time === 0) {
+      clearInterval(timer);
+      nextQuestion();
+    }
+  }, 1000);
+}
+
+function checkAnswer(button, index) {
+  clearInterval(timer);
+
+  const buttons = document.querySelectorAll("button");
+
+  if (index === quiz[current].correct) {
+    button.classList.add("correct");
+    document.getElementById("correctSound").play();
+    score++;
+  } else {
+    button.classList.add("wrong");
+    document.getElementById("wrongSound").play();
+    buttons[quiz[current].correct].classList.add("correct");
+  }
+
+  setTimeout(nextQuestion, 1000);
+}
+
+function nextQuestion() {
+  current++;
+  if (current < quiz.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function updateProgress() {
+  const percent = (current / quiz.length) * 100;
+  document.getElementById("progress-bar").style.width = percent + "%";
+}
+
+function showResult() {
+  document.querySelector(".quiz-box").innerHTML = `
+    <h2>🎉 Hoàn thành!</h2>
+    <p>Điểm: ${score}/${quiz.length}</p>
+    <button onclick="restart()">Chơi lại</button>
+  `;
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  document.body.innerHTML = originalHTML;
+  loadQuestion();
+}
+
+const originalHTML = document.body.innerHTML;
+
+loadQuestion();
+</script>
+
+</body>
+</html>
